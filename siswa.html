@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Data Siswa</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <style>
+    input, button {
+      padding: 6px;
+      margin: 4px 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    table, th, td {
+      border: 1px solid #ccc;
+    }
+    th, td {
+      padding: 10px;
+      text-align: left;
+    }
+    .form-inline {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .form-inline input {
+      flex: 1;
+    }
+    .actions button {
+      margin-right: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <img src="logo.png" alt="Logo" class="logo">
+    <h2>Protech Academy</h2>
+    <ul>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="instruktur.html">Data Instruktur</a></li>
+      <li><a href="siswa.html" class="active">Data Siswa</a></li>
+      <li><a href="pembayaran.html">Data Pembayaran</a></li>
+      <li><a href="index.html">Logout</a></li>
+    </ul>
+  </div>
+
+  <div class="main">
+    <h1>Data Siswa</h1>
+
+    <div class="form-inline">
+      <input type="text" id="nama" placeholder="Nama Siswa">
+      <input type="text" id="kelas" placeholder="Kelas">
+      <input type="email" id="email" placeholder="Email">
+      <button onclick="simpanData()">Simpan</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Nama</th>
+          <th>Kelas</th>
+          <th>Email</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="tabelSiswa"></tbody>
+    </table>
+  </div>
+
+  <script>
+    let data = JSON.parse(localStorage.getItem("siswa")) || [];
+    let editIndex = -1;
+
+    function tampilkanData() {
+      const tbody = document.getElementById("tabelSiswa");
+      tbody.innerHTML = "";
+
+      data.forEach((item, index) => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${item.nama}</td>
+            <td>${item.kelas}</td>
+            <td>${item.email}</td>
+            <td class="actions">
+              <button onclick="editData(${index})">Edit</button>
+              <button onclick="hapusData(${index})">Hapus</button>
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function simpanData() {
+      const nama = document.getElementById("nama").value.trim();
+      const kelas = document.getElementById("kelas").value.trim();
+      const email = document.getElementById("email").value.trim();
+
+      if (!nama || !kelas || !email) {
+        alert("Semua field harus diisi!");
+        return;
+      }
+
+      const siswa = { nama, kelas, email };
+
+      if (editIndex === -1) {
+        data.push(siswa);
+      } else {
+        data[editIndex] = siswa;
+        editIndex = -1;
+      }
+
+      localStorage.setItem("siswa", JSON.stringify(data));
+      resetForm();
+      tampilkanData();
+    }
+
+    function editData(index) {
+      const siswa = data[index];
+      document.getElementById("nama").value = siswa.nama;
+      document.getElementById("kelas").value = siswa.kelas;
+      document.getElementById("email").value = siswa.email;
+      editIndex = index;
+    }
+
+    function hapusData(index) {
+      if (confirm("Yakin ingin menghapus data ini?")) {
+        data.splice(index, 1);
+        localStorage.setItem("siswa", JSON.stringify(data));
+        tampilkanData();
+      }
+    }
+
+    function resetForm() {
+      document.getElementById("nama").value = "";
+      document.getElementById("kelas").value = "";
+      document.getElementById("email").value = "";
+    }
+
+    tampilkanData();
+  </script>
+</body>
+</html>

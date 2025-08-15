@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Data Pembayaran - Protech Academy</title>
+  <link rel="stylesheet" href="dashboard.css" />
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background: #f9f9f9;
+      margin: 0;
+      display: flex;
+    }
+    .main {
+      padding: 30px;
+      flex: 1;
+    }
+    h1 {
+      color: #004aad;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+      background: white;
+      box-shadow: 0 0 10px rgba(0,0,0,0.05);
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 12px 15px;
+      text-align: left;
+    }
+    th {
+      background-color: #004aad;
+      color: white;
+    }
+    form {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      margin-bottom: 30px;
+    }
+    label {
+      display: block;
+      margin: 10px 0 5px;
+      font-weight: 600;
+    }
+    input, select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background-color: #004aad;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    button:hover {
+      background-color: #00327e;
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <img src="logo.png" alt="Logo" class="logo" />
+    <h2>Protech Academy</h2>
+    <ul>
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="instruktur.html">Data Instruktur</a></li>
+      <li><a href="siswa.html">Data Siswa</a></li>
+      <li><a href="pembayaran.html" class="active">Data Pembayaran</a></li>
+      <li><a href="index.html">Logout</a></li>
+    </ul>
+  </div>
+
+  <div class="main">
+    <h1>Data Pembayaran</h1>
+
+    <form id="formPembayaran">
+      <label for="namaSiswa">Nama Siswa</label>
+      <input type="text" id="namaSiswa" required />
+
+      <label for="jumlahBayar">Jumlah Pembayaran (Rp)</label>
+      <input type="number" id="jumlahBayar" required />
+
+      <label for="tanggalBayar">Tanggal Pembayaran</label>
+      <input type="date" id="tanggalBayar" required />
+
+      <button type="submit">Simpan Pembayaran</button>
+    </form>
+
+    <table id="tabelPembayaran">
+      <thead>
+        <tr>
+          <th>No</th>
+          <th>Nama Siswa</th>
+          <th>Jumlah (Rp)</th>
+          <th>Tanggal</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const form = document.getElementById('formPembayaran');
+    const tbody = document.querySelector('#tabelPembayaran tbody');
+    let dataPembayaran = JSON.parse(localStorage.getItem('pembayaran')) || [];
+
+    function renderTabel() {
+      tbody.innerHTML = '';
+      dataPembayaran.forEach((data, index) => {
+        const row = `
+          <tr>
+            <td>${index + 1}</td>
+            <td>${data.nama}</td>
+            <td>Rp ${parseInt(data.jumlah).toLocaleString('id-ID')}</td>
+            <td>${data.tanggal}</td>
+          </tr>
+        `;
+        tbody.innerHTML += row;
+      });
+    }
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const nama = document.getElementById('namaSiswa').value;
+      const jumlah = document.getElementById('jumlahBayar').value;
+      const tanggal = document.getElementById('tanggalBayar').value;
+
+      dataPembayaran.push({ nama, jumlah, tanggal });
+      localStorage.setItem('pembayaran', JSON.stringify(dataPembayaran));
+
+      form.reset();
+      renderTabel();
+    });
+
+    // Render saat pertama kali halaman dibuka
+    renderTabel();
+  </script>
+</body>
+</html>
